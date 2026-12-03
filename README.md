@@ -37,3 +37,9 @@ port := sec.Argument("port","8080")
 ```
 sec.Write("Port is:", port)
 ```
+
+⚡sec.Listen(addr string) (net.Listener, error)
+```
+socketListener := sec.Listen("/app/.socket/example.sock")
+portListener   := sec.Listen("0.0.0.0:80")
+```

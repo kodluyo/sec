@@ -9,6 +9,9 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"os"
+	"net"
+	"errors"
 )
 
 type Gate struct {
@@ -235,4 +238,25 @@ func Write(values ...interface{}) {
 	log.SetFlags(0)
 	log.Println(values...)
 	log.SetFlags(originalFlags)
+}
+
+
+func Listen(addr string) (net.Listener, error) {
+	if strings.Contains(addr, "/") {
+		if err := os.Remove(addr); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, err
+		}
+
+		listener, err := net.Listen("unix", addr)
+		if err != nil {
+			return nil, err
+		}
+		if err := os.Chmod(addr, 0660); err != nil {
+			_ = listener.Close()
+			return nil, err
+		}
+		return listener, nil
+	}
+
+	return net.Listen("tcp", addr)
 }

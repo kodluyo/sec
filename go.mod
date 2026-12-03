@@ -1,3 +1,3 @@
-module github.com/kodluyo/gate
+module github.com/kodluyo/sec
 
 go 1.22
