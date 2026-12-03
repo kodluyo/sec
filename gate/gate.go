@@ -15,7 +15,8 @@ type Gate struct {
 	mu      sync.Mutex
 	path    string
 	pass    string
-	token   string
+	ckey    string
+	cval    string
 	claimed bool
 }
 
@@ -26,9 +27,10 @@ func NewGate(path, pass string) *Gate {
 	}
 
 	return &Gate{
-		path:  cleanPath,
-		pass:  pass,
-		token: sec.RandomHex(64),
+		path: cleanPath,
+		pass: pass,
+		ckey: sec.RandomHex(64),
+		cval: sec.RandomHex(64),
 	}
 }
 
@@ -68,20 +70,22 @@ func (g *Gate) Check(w http.ResponseWriter, r *http.Request) bool {
 }
 
 func (g *Gate) isAuthenticated(r *http.Request) bool {
-	cForw, err := r.Cookie("explorer_forw")
-	if err != nil {
-		return false
-	}
-
 	g.mu.Lock()
 	claimed := g.claimed
-	token := g.token
+	ckey := g.ckey
+	cval := g.cval
 	g.mu.Unlock()
 
 	if !claimed {
 		return false
 	}
-	return subtle.ConstantTimeCompare([]byte(cForw.Value), []byte(token)) == 1
+
+	cookie, err := r.Cookie(ckey)
+	if err != nil {
+		return false
+	}
+
+	return subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(cval)) == 1
 }
 
 func (g *Gate) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -115,13 +119,14 @@ func (g *Gate) handleLogin(w http.ResponseWriter, r *http.Request) {
 	// İlk başarılı girişte kilitle ve parolayı bellekten temizle
 	g.claimed = true
 	g.pass = ""
-	token := g.token
+	ckey := g.ckey
+	cval := g.cval
 	g.mu.Unlock()
 
 	const oneYearSeconds = 365 * 24 * 60 * 60
 	http.SetCookie(w, &http.Cookie{
-		Name:     "explorer_forw",
-		Value:    token,
+		Name:     ckey,
+		Value:    cval,
 		Path:     "/",
 		MaxAge:   oneYearSeconds,
 		HttpOnly: true,
