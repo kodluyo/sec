@@ -1,4 +1,4 @@
-package gate
+package sec
 
 import (
 	"crypto/rand"
@@ -31,7 +31,7 @@ func RandomHex(byteLen int) string {
 	return strings.ToUpper(hex.EncodeToString(b))
 }
 
-func New(path, pass string) *Gate {
+func NewGate(path, pass string) *Gate {
 	cleanPath := "/" + strings.Trim(path, "/")
 	if strings.TrimSpace(path) == "" || path == "/" {
 		cleanPath = ""
@@ -44,7 +44,7 @@ func New(path, pass string) *Gate {
 	}
 }
 
-func (g *Gate) Handle(w http.ResponseWriter, r *http.Request) bool {
+func (g *Gate) Check(w http.ResponseWriter, r *http.Request) bool {
 	requestPath := r.URL.Path
 	loginRoute := g.path + "/login"
 	if requestPath == loginRoute {
@@ -210,4 +210,29 @@ func renderLoginHTML(path string) string {
   </form>
 </body>
 </html>`
+}
+
+
+
+
+func Argument(key string, defaults ...string) string {
+	response := ""
+	for _, arg := range os.Args {
+		if strings.HasPrefix(arg, key+"=") {
+			response = strings.SplitN(arg, "=", 2)[1]
+			response = strings.Trim(response, "\"")
+			return response
+		}
+	}
+	if len(defaults) > 0 {
+		return defaults[0]
+	}
+	return ""
+}
+
+func Write(values ...interface{}) {
+	originalFlags := log.Flags()
+	log.SetFlags(0)
+	log.Println(values...)
+	log.SetFlags(originalFlags)
 }
