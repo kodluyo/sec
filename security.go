@@ -19,16 +19,29 @@ type Gate struct {
 	claimed bool
 }
 
-func New(path, pass string) (*Gate, error) {
-	token, err := randomHex(64)
-	if err != nil {
-		return nil, err
+// RandomHex belirtilen bayt uzunluğunda büyük harfli onaltılık (hex) dizgi üretir.
+func RandomHex(byteLen int) string {
+	if byteLen < 1 {
+		byteLen = 1
 	}
+	b := make([]byte, byteLen)
+	if _, err := rand.Read(b); err != nil {
+		log.Fatalf("[X] rastgele deger uretilemedi: %v", err)
+	}
+	return strings.ToUpper(hex.EncodeToString(b))
+}
+
+func New(path, pass string) *Gate {
+	cleanPath := "/" + strings.Trim(path, "/")
+	if strings.TrimSpace(path) == "" || path == "/" {
+		cleanPath = ""
+	}
+
 	return &Gate{
-		path:  strings.TrimRight(path, "/"),
+		path:  cleanPath,
 		pass:  pass,
-		token: token,
-	}, nil
+		token: RandomHex(64),
+	}
 }
 
 func (g *Gate) Handle(w http.ResponseWriter, r *http.Request) bool {
@@ -111,6 +124,7 @@ func (g *Gate) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// İlk başarılı girişte kilitle ve parolayı bellekten temizle
 	g.claimed = true
 	g.pass = ""
 	token := g.token
@@ -131,17 +145,6 @@ func (g *Gate) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 func writeSecurityError(w http.ResponseWriter, status int, message string) {
 	http.Error(w, message+"\nExplorer", status)
-}
-
-func randomHex(byteLen int) (string, error) {
-	if byteLen < 1 {
-		byteLen = 1
-	}
-	b := make([]byte, byteLen)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return strings.ToUpper(hex.EncodeToString(b)), nil
 }
 
 func renderLoginHTML(path string) string {
