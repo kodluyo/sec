@@ -1,3 +1,5 @@
+package ser
+
 /*
 srv, mux, err := ser.Listen("0.0.0.0:80")
 if err != nil {
@@ -16,7 +18,6 @@ if err := srv.Start(); err != nil {
 }
 */
 
-package ser
 
 import (
 	"context"
