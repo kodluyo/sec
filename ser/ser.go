@@ -24,7 +24,7 @@ const (
 
 // ErrorPage renders a minimal, dark-themed full-screen error page
 // using a single pre-sized strings.Builder allocation.
-
+func ErrorPage(code, desc, site string) string {
 	c := html.EscapeString(code)
 	d := html.EscapeString(desc)
 	s := html.EscapeString(site)
