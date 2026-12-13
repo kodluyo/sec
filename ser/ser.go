@@ -1,24 +1,5 @@
 package ser
 
-/*
-srv, mux, err := ser.Listen("0.0.0.0:80")
-if err != nil {
-	log.Fatal(err)
-}
-
-mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte("ok"))
-})
-
-fmt.Println("Dinleniyor:", srv.Addr())
-
-if err := srv.Start(); err != nil {
-	log.Fatal(err)
-}
-*/
-
-
 import (
 	"context"
 	"errors"
