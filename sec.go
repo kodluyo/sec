@@ -3,9 +3,7 @@ package sec
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"log"
-	"net"
 	"os"
 	"strings"
 )
@@ -43,6 +41,7 @@ func Write(values ...interface{}) {
 	log.SetFlags(originalFlags)
 }
 
+/*
 func Listen(addr string) (net.Listener, error) {
 	if strings.Contains(addr, "/") {
 		if err := os.Remove(addr); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -62,3 +61,4 @@ func Listen(addr string) (net.Listener, error) {
 
 	return net.Listen("tcp", addr)
 }
+*/
